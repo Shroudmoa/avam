@@ -45,6 +45,7 @@ const SCROLL_BINDINGS: &[Binding] = &[
 
 pub struct TerminalPanel {
     master: Option<Box<dyn MasterPty + Send>>,
+    writer: Option<Box<dyn Write + Send>>,
     child: Option<Box<dyn Child + Send + Sync>>,
     output: mpsc::Receiver<Vec<u8>>,
     parser: vt100::Parser,
@@ -79,6 +80,7 @@ impl TerminalPanel {
     pub fn new(config: &crate::config::TerminalConfig) -> Self {
         let mut panel = Self {
             master: None,
+            writer: None,
             child: None,
             output: mpsc::channel().1,
             parser: vt100::Parser::new(24, 80, config.scrollback),
@@ -114,6 +116,7 @@ impl TerminalPanel {
             .with_context(|| format!("starting {shell} in a pty"))?;
         let master = pty.master;
         let reader = master.try_clone_reader()?;
+        let writer = master.take_writer()?;
         let (tx, rx) = mpsc::channel::<Vec<u8>>();
         std::thread::spawn(move || {
             let mut reader = reader;
@@ -129,6 +132,7 @@ impl TerminalPanel {
             }
         });
         self.master = Some(master);
+        self.writer = Some(writer);
         self.child = Some(child);
         self.output = rx;
         self.parser = vt100::Parser::new(self.size.0, self.size.1, self.scrollback);
@@ -141,8 +145,8 @@ impl TerminalPanel {
 
     /// Send raw bytes to the child, ending the panel if the pty has gone.
     fn write(&mut self, bytes: &[u8]) {
-        if let Some(master) = self.master.as_mut()
-            && master.write_all(bytes).is_err()
+        if let Some(writer) = self.writer.as_mut()
+            && writer.write_all(bytes).is_err()
         {
             self.exited = true;
         }
@@ -603,6 +607,7 @@ impl Panel for TerminalPanel {
         if let Some(mut child) = self.child.take() {
             let _ = child.kill();
         }
+        self.writer = None;
         self.master = None;
     }
 }
@@ -618,6 +623,7 @@ mod tests {
     fn unstarted() -> TerminalPanel {
         TerminalPanel {
             master: None,
+            writer: None,
             child: None,
             output: mpsc::channel().1,
             parser: vt100::Parser::new(24, 80, 0),
@@ -641,6 +647,7 @@ mod tests {
         }
         TerminalPanel {
             master: None,
+            writer: None,
             child: None,
             output: mpsc::channel().1,
             parser,

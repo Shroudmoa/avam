@@ -25,3 +25,9 @@ unix-archive = ".tar.gz"
 windows-archive = ".zip"
 # Path that installers should place binaries in
 install-path = "CARGO_HOME"
+
+# cargo-dist's default for Apple Silicon is an older macOS image than GitHub
+# still offers. Pin the current arm64 image; the Intel image used for
+# x86_64-apple-darwin is already current.
+[dist.github-custom-runners]
+aarch64-apple-darwin = "macos-15"

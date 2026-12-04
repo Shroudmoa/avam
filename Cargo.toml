@@ -29,7 +29,7 @@ toml = "1.1.3"
 unicode-segmentation = "1.13.3"
 unicode-width = "0.2.2"
 ureq = "3.4.2"
-portable-pty = "0.4"
+portable-pty = "0.9"
 vt100 = "0.15"
 
 [profile.release]
