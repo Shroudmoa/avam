@@ -1525,10 +1525,19 @@ impl App {
 
     /// Offer a key to the focused panel, then to the global bindings.
     fn dispatch_key(&mut self, key: KeyEvent) {
-        // Offer the key to the focused panel first.
-        if let Some(slot) = self.slots.get_mut(self.focus)
-            && slot.panel.handle_key(key) == KeyOutcome::Consumed
-        {
+        // Offer the key to the focused panel first. `Released` is a consumed
+        // key with one extra request: the panel has the keyboard and wants the
+        // shell to move focus on, which is how the live shell's Ctrl+G works.
+        let released = match self.slots.get_mut(self.focus) {
+            Some(slot) => match slot.panel.handle_key(key) {
+                KeyOutcome::Consumed => return,
+                KeyOutcome::Released => true,
+                KeyOutcome::Ignored => false,
+            },
+            None => false,
+        };
+        if released {
+            self.cycle_focus(true);
             return;
         }
 
@@ -2408,3 +2417,63 @@ impl App {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::config::{Layout, LayoutPanel, LayoutRow};
+    use crate::panel::{KeyOutcome, Panel, RenderContext};
+
+    /// A panel that owns the keyboard the way the live shell does: it consumes
+    /// the key and asks the shell to move focus on.
+    struct Releasing;
+
+    impl Panel for Releasing {
+        fn title(&self) -> String {
+            "releasing".to_string()
+        }
+
+        fn render(&mut self, _frame: &mut ratatui::Frame, _area: Rect, _ctx: RenderContext<'_>) {}
+
+        fn handle_key(&mut self, key: KeyEvent) -> KeyOutcome {
+            if key.modifiers.contains(KeyModifiers::CONTROL)
+                && matches!(key.code, KeyCode::Char('g' | 'G'))
+            {
+                return KeyOutcome::Released;
+            }
+            KeyOutcome::Ignored
+        }
+    }
+
+    #[test]
+    fn a_released_key_moves_focus_on() {
+        let row = LayoutRow {
+            height: 1,
+            panels: vec![
+                LayoutPanel {
+                    widget: "releasing".into(),
+                    width: 1,
+                },
+                LayoutPanel {
+                    widget: "releasing".into(),
+                    width: 1,
+                },
+            ],
+        };
+        let config = Config {
+            layout: Layout { rows: vec![row] },
+            ..Config::default()
+        };
+        let mut app = App::with_panels(
+            config,
+            vec![
+                ("releasing", Box::new(Releasing)),
+                ("releasing", Box::new(Releasing)),
+            ],
+        )
+        .expect("the test layout builds");
+
+        assert_eq!(app.focus, 0);
+        app.dispatch_key(KeyEvent::new(KeyCode::Char('g'), KeyModifiers::CONTROL));
+        assert_eq!(app.focus, 1, "Released is consumed and moves focus");
+    }
+}

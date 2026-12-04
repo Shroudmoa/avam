@@ -51,7 +51,7 @@ prints the shipped default.
 
 | Panel | What it shows |
 | --- | --- |
-| `terminal` | A real shell running in its own PTY. When the panel has focus, typing goes to the shell; `Tab` moves focus on and `Ctrl+arrows` resize the panel. |
+| `terminal` | A real shell running in its own PTY. When the panel has focus, typing goes to the shell, including `Tab` and `Shift+Tab` for completion; `Ctrl+S` scrolls its history, `Ctrl+G` moves focus on and `Ctrl+arrows` resize the panel. |
 | `commands` | A sheet of named commands read from `commands.toml`. Picking one types it into the live shell. |
 | `cpu` | A moving chart of total CPU use, with a per-core breakdown when there is room. |
 | `memory` | Memory in use as a percentage and a moving chart, plus a swap meter when the machine has swap. |
@@ -67,7 +67,9 @@ starts no threads and makes no requests.
 
 | Key | Action |
 | --- | --- |
-| `Tab` / `Shift+Tab` | Move focus between panels |
+| `Tab` / `Shift+Tab` | Move focus between panels (in the shell: complete) |
+| `Ctrl+S` | Scroll the shell panel's history |
+| `Ctrl+G` | Leave the shell panel |
 | `1`–`9` | Jump straight to a panel |
 | `w` | Choose which panels are shown |
 | `m` | Rearrange the panels |
@@ -76,12 +78,24 @@ starts no threads and makes no requests.
 | `?` | Show all key bindings, and the version |
 | `q` / `Ctrl+C` | Quit |
 
-While the shell panel is focused, ordinary keys go to the shell instead. Use
-`Tab` to leave it; `Ctrl+C` interrupts the command running there rather than
-quitting the dashboard.
+While the shell panel is focused, ordinary keys go to the shell instead,
+including `Tab` and `Shift+Tab` for completion. Use `Ctrl+G` to leave it;
+`Ctrl+C` interrupts the command running there rather than quitting the
+dashboard, and `Ctrl+arrows` still resize the panel.
 
-All keys but `1`–`9` and `Ctrl+C` can be changed in the config's `[keys]`
-section, and each panel's own keys under `[<panel>.keys]`.
+`Ctrl+S` enters scroll mode over the shell's history, and `Ctrl+S` or `Esc`
+returns to the live screen. The vim keys move through the output: `j`/`k` (or
+`↑`/`↓`) a line, `Ctrl+U`/`Ctrl+D` half a page, `Ctrl+B`/`Ctrl+F` (or
+`PageUp`/`PageDown`) a page, and `g`/`G` (or `Home`/`End`) the top and the live
+bottom. The wheel scrolls three lines without moving focus. Any other key
+returns live and goes straight to the shell, so typing resumes in one
+keystroke. On the alternate screen — `vim`, `less`, `htop` — there is no
+history to show, so `Ctrl+S` goes to the running program instead. Set
+`[terminal] scrollback` to `0` to keep no history and leave `Ctrl+S` to the
+shell entirely.
+
+Every key in `[keys]` and each panel's `[<panel>.keys]` can be changed, apart
+from `1`–`9`, `Ctrl+C`, and the shell's fixed `Ctrl+S` and `Ctrl+G`.
 
 ## Configuration
 

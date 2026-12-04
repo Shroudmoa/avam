@@ -30,7 +30,7 @@ pub use layout::{Layout, LayoutPanel, LayoutRow};
 pub use plugins::PluginConfig;
 pub use widgets::{
     BatteryConfig, CommandsConfig, CpuConfig, DiskConfig, MemoryConfig, NetworkConfig,
-    TemperatureConfig,
+    TemperatureConfig, TerminalConfig,
 };
 
 /// Top-level configuration.
@@ -44,6 +44,8 @@ pub struct Config {
     #[serde(deserialize_with = "crate::theme::de_theme")]
     pub theme: Theme,
     pub layout: Layout,
+    /// The live shell's history and fixed scroll keys.
+    pub terminal: TerminalConfig,
     pub cpu: CpuConfig,
     pub memory: MemoryConfig,
     pub disk: DiskConfig,

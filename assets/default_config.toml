@@ -94,6 +94,22 @@ rows = [
 # ---------------------------------------------------------------------------
 
 # ---------------------------------------------------------------------------
+# Shell
+#
+# The live shell keeps history above the screen so it can be scrolled. Inside
+# the panel, Ctrl+S enters scroll mode and the vim keys move through it: j/k a
+# line, Ctrl+U/Ctrl+D half a page, Ctrl+B/Ctrl+F (or PageUp/PageDown) a page,
+# g/G the top and the live bottom. Esc or Enter returns live; typing returns
+# live and goes straight to the shell. Ctrl+G still leaves the panel.
+#
+# `scrollback` is the number of history lines kept, and costs memory: 2,000 is
+# roughly ten megabytes at a wide terminal. Set it to 0 to keep no history; the
+# feature is then off and Ctrl+S goes to the shell as before.
+# ---------------------------------------------------------------------------
+[terminal]
+scrollback = 2000
+
+# ---------------------------------------------------------------------------
 # CPU
 # ---------------------------------------------------------------------------
 [cpu]
@@ -188,11 +204,12 @@ sample_secs = 2
 # action a list for several keys — quit = ["q", "x"] — or [] to unbind it.
 #
 # Every other key here is offered to the focused panel first, so a panel that
-# uses a key keeps it while that panel is focused. Two keys are not in this
+# uses a key keeps it while that panel is focused. Four keys are not in this
 # list and cannot be put in it: Ctrl+C always quits (unless a shell panel has
-# the keyboard), and Esc always backs out of whatever is open. 1-9 still jump
-# straight to a panel. A key given to two actions is refused at startup, with
-# the line to change.
+# the keyboard), Ctrl+G leaves the shell panel, Ctrl+S scrolls its history
+# (when [terminal] scrollback is not 0), and Esc always backs out of whatever
+# is open. 1-9 still jump straight to a panel. A key given to two actions is
+# refused at startup, with the line to change.
 #
 # Press ? twice in avam to see every key with its default, load an edit here or
 # in a panel's table without restarting (r), or put every key back to its

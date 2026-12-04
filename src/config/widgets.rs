@@ -8,6 +8,22 @@ use std::path::PathBuf;
 
 use serde::Deserialize;
 
+/// Shell settings: how much history the terminal keeps above the screen.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct TerminalConfig {
+    /// Rows of history kept above the visible screen. `0` disables scrolling
+    /// and leaves `Ctrl+S` to the child shell.
+    pub scrollback: usize,
+}
+
+impl Default for TerminalConfig {
+    fn default() -> Self {
+        // tmux's default, and roughly ten megabytes at a wide terminal.
+        Self { scrollback: 2000 }
+    }
+}
+
 /// Command sheet settings: where the `[[cmd]]` sheets live.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(default, deny_unknown_fields)]

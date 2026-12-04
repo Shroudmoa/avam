@@ -86,7 +86,7 @@ pub fn build_with(
     shell: Option<std::sync::mpsc::Sender<String>>,
 ) -> Result<Option<Box<dyn Panel>>> {
     let mut panel: Box<dyn Panel> = match name {
-        "terminal" => Box::new(terminal::TerminalPanel::new()),
+        "terminal" => Box::new(terminal::TerminalPanel::new(&config.terminal)),
         "commands" => Box::new(commands::CommandsPanel::new(config, shell)?),
         "cpu" => Box::new(cpu::CpuPanel::new(config.cpu.clone())),
         "memory" => Box::new(memory::MemoryPanel::new(config.memory.clone())),

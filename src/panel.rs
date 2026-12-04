@@ -48,13 +48,21 @@ use crate::theme::{Gradients, Theme};
 ///
 /// Shared by [`Panel::handle_key`], [`Panel::copy_selection`],
 /// [`Panel::handle_paste`] and [`Panel::handle_mouse`]: they differ in what
-/// they receive, not in how the shell reacts to the answer.
+/// they receive, not in how the shell reacts to the answer. [`Released`] is the
+/// exception — only [`Panel::handle_key`] returns it, because only a key can
+/// ask the shell to move focus on.
+///
+/// [`Released`]: KeyOutcome::Released
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeyOutcome {
     /// The panel used the event; the app should not act on it.
     Consumed,
     /// The panel did not use the event; the app may apply a global binding.
     Ignored,
+    /// The panel used the event and asks the shell to move focus to the next
+    /// panel. A panel that owns the keyboard — the live shell — uses this as
+    /// its fixed way out, the counterpart to `Ctrl+C` being its interrupt.
+    Released,
 }
 
 /// Everything a panel needs at draw time that it does not own itself.
