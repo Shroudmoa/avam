@@ -18,7 +18,7 @@ cargo install avam
 From source:
 
 ```sh
-git clone https://github.com/jchultarsky/avam
+git clone https://github.com/Shroudmoa/avam
 cd avam
 cargo install --path .
 ```
@@ -156,9 +156,6 @@ Resets never delete: the old file is renamed to a numbered `.bak` beside it.
 ## Compatibility
 
 Built and tested on macOS, Linux and Windows, from Rust 1.95. It runs on a
-normal terminal that supports ANSI control sequences; the panels adapt to the
 space the layout gives them.
 
-## License
 
-MIT. See [LICENSE](LICENSE).
