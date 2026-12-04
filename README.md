@@ -15,6 +15,20 @@ From crates.io, if you have Rust 1.95 or newer:
 cargo install avam
 ```
 
+Or install the prebuilt binary for your platform from the
+[latest release](https://github.com/Shroudmoa/avam/releases/latest), which
+also has plain archives and checksums:
+
+```sh
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/Shroudmoa/avam/releases/latest/download/avam-installer.sh | sh
+```
+
+On Windows PowerShell:
+
+```powershell
+irm https://github.com/Shroudmoa/avam/releases/latest/download/avam-installer.ps1 | iex
+```
+
 From source:
 
 ```sh

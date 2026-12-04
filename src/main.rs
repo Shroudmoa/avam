@@ -1,6 +1,6 @@
 //! avam — a personal information dashboard for your terminal.
 //!
-//! See <https://github.com/jchultarsky/avam> for documentation.
+//! See <https://github.com/Shroudmoa/avam> for documentation.
 
 mod app;
 mod arrange;

@@ -12,7 +12,7 @@
 # separate state file beside the update cache, which records only what you
 # actually changed. Delete it and they fall back to what is written here.
 #
-# Docs: https://github.com/jchultarsky/avam#configuration
+# Docs: https://github.com/Shroudmoa/avam#configuration
 
 [general]
 # How long avam waits for a key or resize before looking around again, in

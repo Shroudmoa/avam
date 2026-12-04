@@ -196,7 +196,7 @@ fn fetch(url: &str) -> Result<String> {
     let ua = concat!(
         "avam/",
         env!("CARGO_PKG_VERSION"),
-        " (update check; https://github.com/jchultarsky/avam)"
+        " (update check; https://github.com/Shroudmoa/avam)"
     );
 
     // Read as text then parse, matching how the other two network paths in this
