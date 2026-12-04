@@ -1,4 +1,4 @@
-//! The `t` dialog: every theme mirador can find, previewed as you move.
+//! The `t` dialog: every theme avam can find, previewed as you move.
 //!
 //! Same shape as [`crate::picker`] — it owns its cursor and its drawing and
 //! nothing else, and reports what it wants via an [`Action`] so the shell keeps
@@ -49,7 +49,7 @@ const NONE: KeyModifiers = KeyModifiers::NONE;
 /// The theme picker's actions and their default keys.
 ///
 /// `t` closes the dialog the same way it opened it, and `q` is the habit
-/// everything else in mirador has taught. Both put the theme back rather than
+/// everything else in avam has taught. Both put the theme back rather than
 /// keep it, because both are reflexes rather than decisions — the keys that
 /// keep a theme are the ones you have to mean.
 pub const ACTIONS: &[Meta<ThemePickerAction>] = &[

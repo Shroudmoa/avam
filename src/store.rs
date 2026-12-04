@@ -1,6 +1,6 @@
 //! Writing a file without the risk of losing the old one.
 //!
-//! Every file mirador owns — tasks, notes, the watchlist, remembered
+//! Every file avam owns — tasks, notes, the watchlist, remembered
 //! preferences, and the config itself — goes through [`write_atomic`]. Four
 //! near-identical copies of this used to sit in the modules that needed it, and
 //! `App::write_layout` had a fifth that was not atomic at all: it overwrote the
@@ -98,9 +98,9 @@ fn install(tmp: &Path, target: &Path, contents: &str) -> Result<()> {
 
 /// The folder `path` is in, as a path that can be asked about.
 ///
-/// `Path::parent` gives `""` for a bare name such as `mirador.toml`. That
+/// `Path::parent` gives `""` for a bare name such as `avam.toml`. That
 /// means the working directory, but it is not a path to anything — `is_dir`
-/// says no — so `--config mirador.toml`, linking to a sibling by a bare name,
+/// says no — so `--config avam.toml`, linking to a sibling by a bare name,
 /// was refused as a link into a folder that does not exist.
 fn folder_of(path: &Path) -> Option<&Path> {
     path.parent().map(|parent| {
@@ -211,11 +211,11 @@ fn carry_permissions_across(from: &Path, to: &std::fs::File) {
 /// Where the temporary copy goes while it is being written.
 ///
 /// Appended rather than substituted, because `with_extension` would turn
-/// `mirador.toml` into `mirador.tmp` — and if the rename then failed, the file
+/// `avam.toml` into `avam.tmp` — and if the rename then failed, the file
 /// left behind would not say what it came from.
 ///
 /// **Unique per write, and that is not tidiness.** The name used to be a plain
-/// `.tmp`, shared by every writer of that file. Two mirador windows — one per
+/// `.tmp`, shared by every writer of that file. Two avam windows — one per
 /// monitor, which is an ordinary way to use a dashboard — then raced: both
 /// created the same temporary, and whoever renamed second found it already
 /// gone. Measured with eight concurrent writers over three hundred rounds:
@@ -277,13 +277,13 @@ pub(crate) fn free_backup_path(path: &Path) -> std::path::PathBuf {
 ///
 /// Renamed rather than deleted, and that is the point. A factory reset has to
 /// leave the reader where a fresh install would — which means these files must
-/// be *gone* from where mirador looks — but "gone" and "destroyed" are not the
+/// be *gone* from where avam looks — but "gone" and "destroyed" are not the
 /// same thing, and this program does not destroy a task list. The same reason
 /// `write_atomic` exists.
 ///
 /// A symlink is moved as itself, which is the one place in this module a link
 /// is not followed, and on purpose: the link is what puts the file where
-/// mirador looks, so setting the link aside is setting the file aside, and the
+/// avam looks, so setting the link aside is setting the file aside, and the
 /// file at the end of it is left exactly as it was. That holds for a link
 /// whose file is missing too, so the question is asked of the link and not
 /// through it: left standing, it is what the next launch would write through.
@@ -314,7 +314,7 @@ pub fn report(result: Result<()>, last_error: &mut Option<String>) {
     };
 }
 
-/// One of the lists mirador keeps as TOML beside the config — the tasks, the
+/// One of the lists avam keeps as TOML beside the config — the tasks, the
 /// notes, the watchlist, the world clocks — as far as reading and writing it.
 ///
 /// Each of the four stores used to carry its own copy of this, and the next
@@ -443,7 +443,7 @@ pub(crate) mod testing {
             static NEXT: AtomicU64 = AtomicU64::new(0);
             let n = NEXT.fetch_add(1, Ordering::Relaxed);
             let dir =
-                std::env::temp_dir().join(format!("mirador-{tag}-{}-{n}", std::process::id()));
+                std::env::temp_dir().join(format!("avam-{tag}-{}-{n}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(&dir).expect("a scratch directory");
             Self(dir)
@@ -490,7 +490,7 @@ mod tests {
     use super::testing::{TempDir, leftovers};
     use super::*;
 
-    /// A factory reset has to leave these files gone from where mirador looks,
+    /// A factory reset has to leave these files gone from where avam looks,
     /// without destroying them. Both halves matter and the second is the one
     /// worth a test — deleting a task list would be the single most
     /// unforgivable thing this program could do.
@@ -504,7 +504,7 @@ mod tests {
         let moved = move_aside(&path).expect("moves").expect("there was a file");
         assert!(
             !path.exists(),
-            "the original must be gone from where mirador looks"
+            "the original must be gone from where avam looks"
         );
         assert_eq!(
             std::fs::read_to_string(&moved).expect("readable"),
@@ -537,7 +537,7 @@ mod tests {
         );
     }
 
-    /// Two mirador windows is an ordinary way to use a dashboard — one per
+    /// Two avam windows is an ordinary way to use a dashboard — one per
     /// monitor — and both write the same files. The temporary was a fixed
     /// `.tmp` shared by every writer, so whoever renamed second found it gone.
     /// Eight writers over a hundred rounds failed 87% of their saves, and a
@@ -628,16 +628,16 @@ mod tests {
 
     #[test]
     fn a_temp_name_says_where_it_came_from_and_is_never_reused() {
-        let toml = temp_path(Path::new("/data/mirador.toml"));
-        let md = temp_path(Path::new("/data/mirador.md"));
+        let toml = temp_path(Path::new("/data/avam.toml"));
+        let md = temp_path(Path::new("/data/avam.md"));
 
-        // `with_extension` would turn `mirador.toml` into `mirador.tmp`, which
-        // both collides with `mirador.md`'s temporary and loses the fact that
+        // `with_extension` would turn `avam.toml` into `avam.tmp`, which
+        // both collides with `avam.md`'s temporary and loses the fact that
         // it came from a `.toml` at all. A leftover from a crash should name
         // its origin.
         let shown = toml.to_string_lossy().into_owned();
         assert!(
-            shown.contains("mirador.toml"),
+            shown.contains("avam.toml"),
             "keeps the full name: {shown}"
         );
         // `ends_with` on the string, not on the path's extension: the point is
@@ -649,10 +649,10 @@ mod tests {
         assert_ne!(toml, md, "two files must not share one temp path");
 
         // And the same file twice must not either, which is the whole reason
-        // two mirador windows stopped taking each other's saves away.
+        // two avam windows stopped taking each other's saves away.
         assert_ne!(
-            temp_path(Path::new("/data/mirador.toml")),
-            temp_path(Path::new("/data/mirador.toml")),
+            temp_path(Path::new("/data/avam.toml")),
+            temp_path(Path::new("/data/avam.toml")),
             "two writes of one file must not share a temp path"
         );
     }
@@ -706,12 +706,12 @@ mod tests {
         std::fs::create_dir_all(&config).unwrap();
         std::fs::create_dir_all(&dotfiles).unwrap();
 
-        let real = dotfiles.join("mirador.toml");
+        let real = dotfiles.join("avam.toml");
         let link = config.join("config.toml");
         std::fs::write(&real, "before").unwrap();
         // Relative, as `ln -s` is usually given one: it has to be read from the
-        // link's own directory, not from wherever mirador was started.
-        std::os::unix::fs::symlink("../dotfiles/mirador.toml", &link).unwrap();
+        // link's own directory, not from wherever avam was started.
+        std::os::unix::fs::symlink("../dotfiles/avam.toml", &link).unwrap();
 
         write_atomic(&link, "after").expect("saves");
 
@@ -840,7 +840,7 @@ mod tests {
     fn a_link_into_a_missing_folder_is_refused_rather_than_built() {
         let dir = TempDir::new("missing-folder");
         let link = dir.join("config.toml");
-        std::os::unix::fs::symlink("Sync/not-yet/mirador.toml", &link).unwrap();
+        std::os::unix::fs::symlink("Sync/not-yet/avam.toml", &link).unwrap();
 
         let err = write_atomic(&link, "x").expect_err("must refuse");
         assert!(format!("{err:#}").contains("does not exist"), "{err:#}");
@@ -874,7 +874,7 @@ mod tests {
         );
     }
 
-    /// `--config mirador.toml` is a bare name, and `Path::parent` calls the
+    /// `--config avam.toml` is a bare name, and `Path::parent` calls the
     /// folder it is in `""` — which is the working directory, but is not a
     /// path to anything, so `is_dir` says no. A link given that way, to a
     /// sibling named the same way, was refused as having no folder at all.
@@ -899,13 +899,13 @@ mod tests {
         let dir = TempDir::new("bak-dangling");
         let path = dir.join("config.toml");
         std::fs::write(&path, "current").unwrap();
-        std::os::unix::fs::symlink("dotfiles/mirador.toml", dir.join("config.toml.bak")).unwrap();
+        std::os::unix::fs::symlink("dotfiles/avam.toml", dir.join("config.toml.bak")).unwrap();
 
         assert_eq!(free_backup_path(&path), dir.join("config.toml.bak.2"));
     }
 
     /// A link whose file is missing is still what puts that file where
-    /// mirador looks: left standing, the next launch writes through it. A
+    /// avam looks: left standing, the next launch writes through it. A
     /// factory reset has to set it aside like anything else it finds there.
     #[cfg(unix)]
     #[test]
@@ -919,7 +919,7 @@ mod tests {
             .expect("the link was there to move");
         assert!(
             std::fs::symlink_metadata(&path).is_err(),
-            "the link is still where mirador looks"
+            "the link is still where avam looks"
         );
         assert_eq!(
             std::fs::read_link(&moved).unwrap(),

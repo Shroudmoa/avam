@@ -1,12 +1,12 @@
 [package]
-name = "mirador"
+name = "avam"
 version = "1.22.4"
 edition = "2024"
 rust-version = "1.95"
 authors = ["Julian Chultarsky <jchultarsky@gmail.com>"]
 description = "An opinionated personal dashboard for your terminal: world clocks, a calendar, weather, tasks, notes, a market watchlist, and live CPU and network graphs."
 readme = "README.md"
-repository = "https://github.com/jchultarsky/mirador"
+repository = "https://github.com/jchultarsky/avam"
 license = "MIT"
 keywords = ["tui", "dashboard", "terminal", "ratatui", "todo"]
 categories = ["command-line-utilities", "visualization"]
@@ -77,7 +77,7 @@ checksum = "sha256"
 # Have GitHub sign a provenance attestation for every artifact, so anyone can
 # prove a download was built by this repository's workflow from this commit:
 #
-#   gh attestation verify --repo jchultarsky/mirador mirador-<triple>.tar.gz
+#   gh attestation verify --repo jchultarsky/avam avam-<triple>.tar.gz
 #
 # This is the only integrity check that covers *all* the artifacts. The shell
 # installer verifies sha256 for the archive but not for the updater binary, and
@@ -85,13 +85,13 @@ checksum = "sha256"
 # not ours. See SECURITY.md for what is and is not checked.
 github-attestations = true
 # Embed the dependency list in the shipped binaries, so `cargo audit bin
-# mirador` can tell someone whether the binary they downloaded contains a
+# avam` can tell someone whether the binary they downloaded contains a
 # vulnerable crate. Without it, auditing a release means trusting that the tag
 # matches the source — which is exactly what an audit is supposed to establish
 # rather than assume.
 cargo-auditable = true
 # Ship the standalone updater alongside the shell and PowerShell installers, so
-# someone who installed without a package manager can run `mirador-update`
+# someone who installed without a package manager can run `avam-update`
 # rather than going back to the releases page. It only ever runs when invoked.
 install-updater = true
 # The archive format to use for non-windows builds (defaults .tar.xz)

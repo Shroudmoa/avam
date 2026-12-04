@@ -817,7 +817,7 @@ mod tests {
         );
     }
 
-    /// Named stops have no RGB value mirador can rely on — the terminal
+    /// Named stops have no RGB value avam can rely on — the terminal
     /// decides — so interpolating them meant collapsing them to a grey first.
     /// A ramp of names steps between the names instead.
     #[test]

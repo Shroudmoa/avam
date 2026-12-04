@@ -1,4 +1,4 @@
-//! The panel picker: every widget mirador has, and whether your layout places
+//! The panel picker: every widget avam has, and whether your layout places
 //! it.
 //!
 //! Switching a widget on used to mean finding your config file and editing
@@ -40,7 +40,7 @@ pub enum PickerAction {
 const NONE: KeyModifiers = KeyModifiers::NONE;
 
 /// The picker's actions and their default keys. `w` closes it the way it
-/// opened, and `q` is the habit everything else in mirador teaches.
+/// opened, and `q` is the habit everything else in avam teaches.
 pub const ACTIONS: &[Meta<PickerAction>] = &[
     Meta {
         action: PickerAction::Up,

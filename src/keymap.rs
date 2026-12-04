@@ -1,6 +1,6 @@
 //! Keys by name, and the map from a keypress to what it does.
 //!
-//! Every key in mirador was a hard-coded `match` arm until #284, and the text
+//! Every key in avam was a hard-coded `match` arm until #284, and the text
 //! describing it was a separate hand-written [`Binding`] — two layers joined
 //! only by care. This module is the bridge for the shell's own keys: a
 //! [`Key`] that can be read from a config and printed in a hint, a named
@@ -55,7 +55,7 @@ pub struct Key {
 impl Key {
     pub fn new(code: KeyCode, modifiers: KeyModifiers) -> Self {
         // Super, Hyper and Meta are dropped: a terminal that is not speaking
-        // the kitty protocol never reports them, and mirador does not ask for
+        // the kitty protocol never reports them, and avam does not ask for
         // it, so a binding that needed one could never fire.
         let mut modifiers =
             modifiers & (KeyModifiers::CONTROL | KeyModifiers::ALT | KeyModifiers::SHIFT);
@@ -341,7 +341,7 @@ const ACTIONS: &[Meta<Action>] = &[
         label: "quit",
         primary: true,
         joins: false,
-        about: "quit mirador",
+        about: "quit avam",
     },
     // After `quit` deliberately. On a narrow terminal knowing how to get out
     // beats knowing how to add a panel. A notice naming this key for anyone
@@ -778,7 +778,7 @@ pub fn reset_file(path: &Path) -> Result<bool, String> {
     let text = std::fs::read_to_string(path)
         .map_err(|e| format!("could not read {}: {e}", path.display()))?;
     let note = format!(
-        "Keys reset to the defaults by mirador on {}. What was set:",
+        "Keys reset to the defaults by avam on {}. What was set:",
         jiff::ZonedDateTime::now().date()
     );
     match reset_text(&text, &note)? {
@@ -963,7 +963,7 @@ fn hints<A: 'static>(entries: &[(&Meta<A>, &[Key])]) -> (Vec<Binding>, Vec<Bindi
 /// Two keys on one hint: `g / G`, and `Shift+↑↓` rather than
 /// `Shift+↑ / Shift+↓` for two arrows under the same modifiers — the form the
 /// resize hint takes, and six cells a border cannot spare. Bare arrows keep
-/// their `↑ / ↓`, which is how every list in mirador has always drawn them.
+/// their `↑ / ↓`, which is how every list in avam has always drawn them.
 fn joined_keys(key: Key, other: Key) -> String {
     arrow_pair(key, other, BareArrows::Apart).unwrap_or_else(|| format!("{key} / {other}"))
 }
@@ -1793,7 +1793,7 @@ mod tests {
     /// The golden test: the default map answers every key the shell's `match`
     /// arms answered before the keymap existed, and nothing it did not.
     #[test]
-    fn the_default_map_is_the_keys_mirador_always_had() {
+    fn the_default_map_is_the_keys_avam_always_had() {
         let map = Keymap::default();
         let expected = [
             (KeyCode::Tab, KeyModifiers::NONE, Action::FocusNext),
@@ -2035,7 +2035,7 @@ mod tests {
         }
     }
 
-    const NOTE: &str = "Keys reset to the defaults by mirador on 2026-09-24. What was set:";
+    const NOTE: &str = "Keys reset to the defaults by avam on 2026-09-24. What was set:";
 
     /// The reset comments out what `[keys]` set, and only that: every other
     /// line of the file, comments and spacing included, comes out identical.
@@ -2050,7 +2050,7 @@ mod tests {
         assert_eq!(
             edited,
             "[general]\nmouse = true   # keep this\n\n[keys]\n# quit = \"q\"\n\
-             # Keys reset to the defaults by mirador on 2026-09-24. What was set:\n\
+             # Keys reset to the defaults by avam on 2026-09-24. What was set:\n\
              # quit = [\n#   \"x\",\n#   \"[\",  # a key that is a bracket\n# ]\n\
              # theme = \"T\"\n\n[network]\ninterfaces = []\n"
         );
@@ -2321,7 +2321,7 @@ mod tests {
     }
 
     /// The legend reads exactly as it did when it was a literal list — bar
-    /// the keep key, which is drawn `↵` like every other Enter in mirador.
+    /// the keep key, which is drawn `↵` like every other Enter in avam.
     #[test]
     fn the_default_arrange_legend_is_the_one_the_mode_always_drew() {
         let legend = arrange_legend(

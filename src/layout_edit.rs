@@ -231,7 +231,7 @@ fn reorder_rows(
         };
         let row = &map.rows[text_index];
 
-        // Reusing a row's lines only works when it has lines to reuse: mirador
+        // Reusing a row's lines only works when it has lines to reuse: avam
         // writes the header, each panel and the closing bracket on their own,
         // in that order. A hand-compacted row — a whole row on one line — does
         // not, and slicing it as though it did read backwards and **panicked**,
@@ -252,7 +252,7 @@ fn reorder_rows(
         if !reusable {
             bail!(
                 "moving a row needs each row written across several lines, as \
-                 mirador writes them — `{{ height = … , panels = [`, then one \
+                 avam writes them — `{{ height = … , panels = [`, then one \
                  line per panel, then `] }},`. Row {} is on a single line, so \
                  its panels have no entries of their own to move.",
                 text_index + 1
@@ -526,7 +526,7 @@ struct LayoutMap {
 /// Find every row and panel in the `[layout]` block, by line.
 ///
 /// Deliberately literal: a row starts at a line containing `panels = [`, and a
-/// panel is a line containing `widget = "…"`. That is the shape mirador writes
+/// panel is a line containing `widget = "…"`. That is the shape avam writes
 /// and the shape anyone editing it by hand will have copied. A file that does
 /// not match — everything on one line, say — produces a map that disagrees with
 /// the parsed config, which [`apply`] treats as a refusal rather than guessing.
@@ -596,7 +596,7 @@ fn map_layout(lines: &[&str]) -> Result<LayoutMap> {
     if rows.is_empty() {
         // Naming the shape it wants, because the reader is looking at a config
         // that loaded perfectly well and is being told it cannot be written to.
-        // `[[layout.rows]]` is valid TOML and mirador parses it happily; this
+        // `[[layout.rows]]` is valid TOML and avam parses it happily; this
         // module only knows how to edit the `rows = [ { … } ]` form the shipped
         // config uses, and "no rows found" on a file that visibly has rows reads
         // as a bug rather than as a limitation.
@@ -605,9 +605,9 @@ fn map_layout(lines: &[&str]) -> Result<LayoutMap> {
         // has to be the one worth reading.
         bail!(
             "only the `rows = [ … ]` layout form can be rewritten, not \
-             `[[layout.rows]]` sections. Both load; mirador edits the config as \
+             `[[layout.rows]]` sections. Both load; avam edits the config as \
              text so your comments survive, and it recognises the form that \
-             `mirador --print-config` writes"
+             `avam --print-config` writes"
         );
     }
     Ok(LayoutMap { rows })
@@ -726,8 +726,8 @@ rows = [
   ] },
 ]
 
-[weather]
-units = "imperial"
+[cpu]
+show_per_core = true
 "#;
 
     fn layout_of(text: &str) -> Layout {
@@ -752,7 +752,7 @@ units = "imperial"
             "a comment inside the layout block must survive"
         );
         assert!(out.contains("# a comment at the top"));
-        assert!(out.contains(r#"units = "imperial""#));
+        assert!(out.contains("show_per_core = true"));
         assert_eq!(layout_of(&out).rows[1].panels[0].width, 60);
     }
 
@@ -841,7 +841,7 @@ units = "imperial"
         // The bracket that closes `rows = [` is not the row's own, and eating
         // it leaves a file that does not parse.
         assert!(out.contains("\n]\n"), "the rows array still closes:\n{out}");
-        assert!(out.contains(r#"units = "imperial""#), "the rest survives");
+        assert!(out.contains("show_per_core = true"), "the rest survives");
         assert_eq!(written, desired);
     }
 
@@ -950,7 +950,7 @@ units = "imperial"
                     );
                     // The rest of the file is not this module's business.
                     assert!(
-                        out.contains("[weather]") && out.contains("[news]"),
+                        out.contains("[cpu]") && out.contains("[commands]"),
                         "shape {index} lost a section outside `[layout]`"
                     );
                 }
@@ -1118,7 +1118,7 @@ rows = [
             ("no-space-around-eq", shipped.replace(" = ", "=")),
             ("extra-space-around-eq", shipped.replace(" = ", "   =   ")),
             // Alphabet: prose in the places a person writes prose. A comment is
-            // the one part of this file mirador did not author.
+            // the one part of this file avam did not author.
             (
                 "cjk-comments",
                 shipped.replace("# ", "# \u{65E5}\u{672C}\u{8A9E} "),
@@ -1233,7 +1233,7 @@ rows = [
                             "`{name}` want {index} wrote a layout nobody asked for"
                         );
                         assert!(
-                            text.contains("[weather]"),
+                            text.contains("[cpu]"),
                             "`{name}` want {index} lost a section outside `[layout]`"
                         );
                     }
@@ -1400,7 +1400,7 @@ rows = [
     /// `CLAUDE.md` has to move with it.
     #[test]
     fn the_comment_count_the_docs_quote_is_the_one_in_the_file() {
-        const CITED: usize = 573;
+        const CITED: usize = 167;
         let actual = crate::config::DEFAULT_CONFIG
             .lines()
             .filter(|line| line.trim_start().starts_with('#'))

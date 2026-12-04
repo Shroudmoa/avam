@@ -166,7 +166,7 @@ impl Runtime {
 
     /// Ask the child to stop, then remain alive long enough for the supervisor
     /// to enforce the grace-then-kill contract. The wait itself is bounded so
-    /// a broken OS process primitive cannot trap Mirador on exit.
+    /// a broken OS process primitive cannot trap Avam on exit.
     pub(super) fn shutdown(&mut self) -> bool {
         if let Some(events) = self.events.take() {
             // Not a message in the queue: a full queue refused it, and the
@@ -244,7 +244,7 @@ pub(super) fn spawn_process(
     let mut command = Command::new(&spec.command[0]);
     command
         .args(&spec.command[1..])
-        .env("MIRADOR_PLUGIN_PROTOCOL", PROTOCOL_VERSION.to_string())
+        .env("AVAM_PLUGIN_PROTOCOL", PROTOCOL_VERSION.to_string())
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -772,7 +772,7 @@ fn validate_frame(
         validate_text(&binding.action, "binding action", MAX_BINDING_ACTION_BYTES)?;
         if binding_mentions_host_key(&binding.key, input.capture) {
             return Err(format!(
-                "plugin binding `{}` is owned by the Mirador shell",
+                "plugin binding `{}` is owned by the Avam shell",
                 binding.key
             ));
         }
@@ -784,7 +784,7 @@ fn validate_frame(
         validate_text(key, "input key", MAX_BINDING_KEY_BYTES)?;
         if is_ctrl_c_chord(key) || (!input.capture && host_owned_chord(key)) {
             return Err(format!(
-                "plugin input key `{key}` is owned by the Mirador shell"
+                "plugin input key `{key}` is owned by the Avam shell"
             ));
         }
         add_retained(&mut retained, key.len())?;
@@ -1150,7 +1150,7 @@ mod tests {
         let (runtime, _received, finished) = supervised_waiting_runtime(&shared);
         let mut panel = PluginPanel::new(PluginConfig {
             id: "shutdown-test".into(),
-            command: vec!["mirador-plugin-shutdown-test-command-does-not-exist".into()],
+            command: vec!["avam-plugin-shutdown-test-command-does-not-exist".into()],
             config: toml::Table::new(),
         });
         panel.shared = shared;
@@ -1867,7 +1867,7 @@ mod tests {
             ..InputPolicy::default()
         };
         let error = validate_frame(None, None, &[], &[], &input).unwrap_err();
-        assert!(error.contains("owned by the Mirador shell"), "{error}");
+        assert!(error.contains("owned by the Avam shell"), "{error}");
 
         let bindings = [WireBinding {
             key: "Ctrl+C / Ctrl+X".into(),
@@ -1879,6 +1879,6 @@ mod tests {
             ..InputPolicy::default()
         };
         let error = validate_frame(None, None, &[], &bindings, &capturing).unwrap_err();
-        assert!(error.contains("owned by the Mirador shell"), "{error}");
+        assert!(error.contains("owned by the Avam shell"), "{error}");
     }
 }

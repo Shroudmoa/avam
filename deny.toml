@@ -1,4 +1,4 @@
-# cargo-deny: what mirador will and will not take on as a dependency.
+# cargo-deny: what avam will and will not take on as a dependency.
 #
 # Run it the way CI does:
 #
@@ -10,7 +10,7 @@
 #   licenses    can this actually ship under MIT
 #   sources     did every crate come from crates.io
 #
-# The last one is the quiet one. mirador ships prebuilt binaries that people
+# The last one is the quiet one. avam ships prebuilt binaries that people
 # install with a one-line `curl | sh`, so "where did this code come from" is a
 # question the build should answer, not the reader.
 
@@ -52,10 +52,10 @@ allow = [
     "MIT",
     "MIT-0",
     # File-level copyleft, and the only non-permissive licence in the tree.
-    # `option-ext` reaches us through `dirs`, which is how mirador finds your
+    # `option-ext` reaches us through `dirs`, which is how avam finds your
     # config directory on three platforms. MPL-2.0 obliges anyone modifying
     # *those files* to publish the changes; it says nothing about code that
-    # merely links the crate, so it does not reach mirador's own MIT terms.
+    # merely links the crate, so it does not reach avam's own MIT terms.
     # Named here rather than waved through so the next person knows it is a
     # decision and not an oversight.
     "MPL-2.0",

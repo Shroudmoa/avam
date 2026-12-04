@@ -3,7 +3,7 @@
 # The oldest palette here and the only one designed against measured contrast
 # rather than by eye, which shows: the accents are deliberately *low* saturation
 # and all sit at similar lightness. That makes it the calmest of the set and the
-# closest in spirit to mirador's own default, and it is why `error` here is a
+# closest in spirit to avam's own default, and it is why `error` here is a
 # muted brick rather than a shout — Solarized has no shout.
 #
 # `muted` is base0 rather than base01: Solarized's own chrome colour is base02,

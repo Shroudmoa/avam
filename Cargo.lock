@@ -60,6 +60,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
+name = "avam"
+version = "1.22.4"
+dependencies = [
+ "anyhow",
+ "dirs",
+ "jiff",
+ "portable-pty",
+ "quick-xml",
+ "ratatui",
+ "serde",
+ "serde_json",
+ "starship-battery",
+ "sysinfo",
+ "toml",
+ "unicode-segmentation",
+ "unicode-width 0.2.2",
+ "ureq",
+ "vt100",
+]
+
+[[package]]
 name = "base64"
 version = "0.22.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -889,27 +910,6 @@ dependencies = [
  "log",
  "wasi",
  "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "mirador"
-version = "1.22.4"
-dependencies = [
- "anyhow",
- "dirs",
- "jiff",
- "portable-pty",
- "quick-xml",
- "ratatui",
- "serde",
- "serde_json",
- "starship-battery",
- "sysinfo",
- "toml",
- "unicode-segmentation",
- "unicode-width 0.2.2",
- "ureq",
- "vt100",
 ]
 
 [[package]]

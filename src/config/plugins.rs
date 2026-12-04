@@ -15,7 +15,7 @@ pub struct PluginConfig {
     /// Executable followed by arguments. It is launched directly, never
     /// through a platform shell, so quoting behaves the same on every OS.
     pub command: Vec<String>,
-    /// Plugin-owned, non-secret TOML. Mirador deliberately does not interpret
+    /// Plugin-owned, non-secret TOML. Avam deliberately does not interpret
     /// its schema; credentials are collected by plugin UI, never stored here.
     #[serde(default)]
     pub config: toml::Table,

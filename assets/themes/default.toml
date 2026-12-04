@@ -1,4 +1,4 @@
-# mirador's shipped look: an aged instrument panel.
+# avam's shipped look: an aged instrument panel.
 #
 # Brass for the instruments, verdigris for engraved labels, slate for chrome.
 # `text` is `reset` on purpose — body text inherits whatever foreground you have

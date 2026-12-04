@@ -14,8 +14,8 @@
 //! force, rather than at the next launch as a dashboard that will not start.
 //! **Defaults** comments out their key lines, after asking, for the
 //! reader who has lost track of what they changed. The same reset is
-//! `mirador --reset-keys` for the case this dialog cannot reach: a keymap so
-//! broken that mirador refuses to start.
+//! `avam --reset-keys` for the case this dialog cannot reach: a keymap so
+//! broken that avam refuses to start.
 //!
 //! The dialog's own keys are fixed. A key map that could lose the key that
 //! closes the key map is the trap invariant 2 exists to rule out. They are
@@ -402,7 +402,7 @@ impl KeymapDialog {
         lines.push(Line::default());
 
         let file = config.map_or_else(
-            || "your config file (`mirador --config-path` prints where it is)".to_string(),
+            || "your config file (`avam --config-path` prints where it is)".to_string(),
             |path| path.display().to_string(),
         );
         let how = format!(
@@ -588,7 +588,7 @@ mod tests {
                     area,
                     keymap,
                     &panel_keys(""),
-                    Some(Path::new("/home/me/.config/mirador/config.toml")),
+                    Some(Path::new("/home/me/.config/avam/config.toml")),
                     &theme,
                 );
             })
@@ -690,7 +690,7 @@ mod tests {
             )
             .collect();
         assert!(
-            names.contains(&"priority_previous"),
+            names.contains(&"per_core"),
             "the sweep reaches the panels"
         );
         for name in names {

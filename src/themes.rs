@@ -3,14 +3,14 @@
 //! The `[theme]` table has always let you set every colour. What it could not
 //! do is let you *keep* more than one set of them, or hand one to somebody
 //! else. A theme is a file now: the ones in [`BUNDLED`] ship inside the
-//! binary, and anything in `<config>/mirador/themes/<name>.toml` is found
+//! binary, and anything in `<config>/avam/themes/<name>.toml` is found
 //! first, so a bundled theme can be replaced without editing it in place.
 //!
 //! Most of the bundled set are ports of palettes from elsewhere — Nord,
 //! Gruvbox, Catppuccin, Rosé Pine and the rest; the README's table lists them.
 //! Each file cites the upstream source its hex values came from, and each is a
 //! port rather than an interpretation: someone who picks `nord` wants Nord, not
-//! mirador's opinion of it. Adjust the *mapping* of a palette onto mirador's
+//! avam's opinion of it. Adjust the *mapping* of a palette onto avam's
 //! keys if it reads badly; do not adjust the palette.
 //!
 //! Two things make a theme file short. `inherits` names another theme to start
@@ -24,7 +24,7 @@
 //!
 //! - **Dotted-scope fallback** (`ui.border.focused` → `ui.border` → `ui`).
 //!   Helix needs it because it has hundreds of syntax scopes and no chance of
-//!   a theme naming them all. mirador has thirteen flat semantic keys, every
+//!   a theme naming them all. avam has thirteen flat semantic keys, every
 //!   one of which a theme can reasonably set, and `inherits` already covers the
 //!   ones it does not. The machinery would be larger than the problem.
 //! - **Full style objects** (`fg`/`bg`/modifiers per key). Every one of the
@@ -112,7 +112,7 @@ const BUNDLED: &[(&str, &str)] = &[
 /// Cycles are caught by name, so this only bounds the honest-but-silly case.
 const MAX_DEPTH: usize = 16;
 
-/// The largest theme file mirador will read.
+/// The largest theme file avam will read.
 ///
 /// The largest bundled theme is 1,788 bytes, so this is more than a hundred
 /// times the biggest real one — the point is to have a bound at all, not to
@@ -211,7 +211,7 @@ fn is_plain_name(name: &str) -> bool {
 /// Whether a file in the themes directory can be offered in the picker.
 ///
 /// The same rule [`read`] enforces, exposed so the picker can leave a file out
-/// rather than list it and fail on selection. A name mirador cannot look up is
+/// rather than list it and fail on selection. A name avam cannot look up is
 /// not a theme the user has; it is a file they will have to rename.
 pub fn is_listable(name: &str) -> bool {
     is_plain_name(name)
@@ -270,7 +270,7 @@ fn read_bounded(path: &Path) -> Result<String> {
     if raw.len() as u64 > MAX_THEME_BYTES {
         bail!(
             "theme {} is larger than {}KB, which is far past anything a theme \
-             needs — the largest one mirador ships is under 2KB. Check it is \
+             needs — the largest one avam ships is under 2KB. Check it is \
              the file you meant.",
             path.display(),
             MAX_THEME_BYTES / 1024

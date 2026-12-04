@@ -1,9 +1,9 @@
 //! An explicit upgrade, handed back to whichever installer owns this copy.
 //!
-//! cargo-dist installs `mirador-update` beside release binaries, while
-//! `cargo install mirador` installs only `mirador`. The dashboard cannot tell
+//! cargo-dist installs `avam-update` beside release binaries, while
+//! `cargo install avam` installs only `avam`. The dashboard cannot tell
 //! those apart when it prints an update notice, so the stable entry point is
-//! `mirador --update`: use the sibling updater when it exists, otherwise ask
+//! `avam --update`: use the sibling updater when it exists, otherwise ask
 //! Cargo whether it owns this executable and hand the install back to it.
 //!
 //! Windows adds one constraint. Neither updater can replace an executable that
@@ -26,7 +26,7 @@ enum Method {
 
 /// Update this installation and wait for the owning installer to finish.
 pub fn run() -> Result<()> {
-    let current = std::env::current_exe().context("finding the running mirador executable")?;
+    let current = std::env::current_exe().context("finding the running avam executable")?;
     let method = method(&current)?;
 
     #[cfg(windows)]
@@ -51,7 +51,7 @@ pub fn cleanup_stale() {
 }
 
 fn method(current: &Path) -> Result<Method> {
-    let updater = current.with_file_name(format!("mirador-update{}", std::env::consts::EXE_SUFFIX));
+    let updater = current.with_file_name(format!("avam-update{}", std::env::consts::EXE_SUFFIX));
     if updater
         .try_exists()
         .with_context(|| format!("checking for {}", updater.display()))?
@@ -62,7 +62,7 @@ fn method(current: &Path) -> Result<Method> {
     let root = cargo_root(current).ok_or_else(|| {
         anyhow::anyhow!(
             "this copy has no installer updater beside it and is not in a Cargo bin directory.\n\n\
-             Re-run mirador's installer, or update it with the package manager that put {} here.",
+             Re-run avam's installer, or update it with the package manager that put {} here.",
             current.display()
         )
     })?;
@@ -84,7 +84,7 @@ fn method(current: &Path) -> Result<Method> {
         );
     }
     let installed = String::from_utf8_lossy(&output.stdout);
-    if !crates_io_owns_mirador(&installed) {
+    if !crates_io_owns_avam(&installed) {
         anyhow::bail!(
             "this copy has no installer updater, and Cargo does not record it as a crates.io install.\n\n\
              Update it with the package manager or source checkout that put {} here.",
@@ -108,9 +108,9 @@ fn cargo_root(current: &Path) -> Option<PathBuf> {
 }
 
 /// A registry install has no source in parentheses; path and git installs do.
-fn crates_io_owns_mirador(installed: &str) -> bool {
+fn crates_io_owns_avam(installed: &str) -> bool {
     installed.lines().any(|line| {
-        line.strip_prefix("mirador v")
+        line.strip_prefix("avam v")
             .is_some_and(|rest| rest.ends_with(':') && !rest.contains(" ("))
     })
 }
@@ -125,9 +125,9 @@ fn execute(method: &Method) -> Result<()> {
             println!("Updating this Cargo installation.");
             let mut cargo = Command::new("cargo");
             cargo
-                .args(["install", "mirador", "--locked", "--root"])
+                .args(["install", "avam", "--locked", "--root"])
                 .arg(root)
-                .args(["--bin", "mirador"]);
+                .args(["--bin", "avam"]);
             cargo
         }
     };
@@ -170,7 +170,7 @@ fn run_on_windows(current: &Path, method: &Method) -> Result<()> {
 fn backup_path(current: &Path) -> PathBuf {
     let mut name = current
         .file_stem()
-        .map_or_else(|| OsString::from("mirador"), OsString::from);
+        .map_or_else(|| OsString::from("avam"), OsString::from);
     name.push("-update-old");
     if let Some(extension) = current.extension() {
         name.push(".");
@@ -256,38 +256,38 @@ mod tests {
     #[test]
     fn cargo_root_is_the_parent_of_a_bin_directory() {
         assert_eq!(
-            cargo_root(Path::new("/opt/mirador/bin/mirador")),
-            Some(PathBuf::from("/opt/mirador"))
+            cargo_root(Path::new("/opt/avam/bin/avam")),
+            Some(PathBuf::from("/opt/avam"))
         );
-        assert_eq!(cargo_root(Path::new("/opt/mirador/debug/mirador")), None);
+        assert_eq!(cargo_root(Path::new("/opt/avam/debug/avam")), None);
     }
 
     #[test]
     fn only_a_crates_io_install_is_claimed_by_cargo() {
-        assert!(crates_io_owns_mirador(
-            "other v1.0.0:\n    other\nmirador v1.4.1:\n    mirador.exe\n"
+        assert!(crates_io_owns_avam(
+            "other v1.0.0:\n    other\navam v1.4.1:\n    avam.exe\n"
         ));
-        assert!(!crates_io_owns_mirador(
-            "mirador v1.4.1 (C:\\src\\mirador):\n    mirador.exe\n"
+        assert!(!crates_io_owns_avam(
+            "avam v1.4.1 (C:\\src\\avam):\n    avam.exe\n"
         ));
-        assert!(!crates_io_owns_mirador(
-            "mirador v1.4.1 (https://github.com/example/mirador):\n    mirador\n"
+        assert!(!crates_io_owns_avam(
+            "avam v1.4.1 (https://github.com/example/avam):\n    avam\n"
         ));
-        assert!(!crates_io_owns_mirador("some-mirador v1.4.1:\n"));
+        assert!(!crates_io_owns_avam("some-avam v1.4.1:\n"));
     }
 
     #[test]
     fn a_sibling_updater_wins_without_a_cargo_receipt() {
         let dir = TempDir::new("upgrade-method");
         let current = dir.join(if cfg!(windows) {
-            "mirador.exe"
+            "avam.exe"
         } else {
-            "mirador"
+            "avam"
         });
         let updater = current.with_file_name(if cfg!(windows) {
-            "mirador-update.exe"
+            "avam-update.exe"
         } else {
-            "mirador-update"
+            "avam-update"
         });
         std::fs::write(&updater, b"updater").unwrap();
 
@@ -300,7 +300,7 @@ mod tests {
 
         fn executable(name: &str) -> (PathBuf, TempDir) {
             let dir = TempDir::new(&format!("upgrade-{name}"));
-            let path = dir.join("mirador.exe");
+            let path = dir.join("avam.exe");
             std::fs::write(&path, b"old").unwrap();
             (path, dir)
         }

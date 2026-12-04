@@ -121,7 +121,7 @@ impl CommandsPanel {
         let path = config.commands_path()?;
         let file = TomlFile {
             what: "commands",
-            header: "# mirador command sheet. Safe to edit by hand or keep in version control.\n# [[cmd]]\n# name = \"ls\"\n# desc = \"list files\"\n# run = \"ls -la\"",
+            header: "# avam command sheet. Safe to edit by hand or keep in version control.\n# [[cmd]]\n# name = \"ls\"\n# desc = \"list files\"\n# run = \"ls -la\"",
         };
         let mut entries = file.read::<CmdFile>(&path)?.unwrap_or_default().cmd;
         if entries.is_empty() && !path.exists() {
@@ -165,7 +165,7 @@ impl CommandsPanel {
         let Some(path) = &self.path else { return; };
         let file = TomlFile {
             what: "commands",
-            header: "# mirador command sheet. Safe to edit by hand or keep in version control.\n# [[cmd]]\n# name = \"ls\"\n# desc = \"list files\"\n# run = \"ls -la\"",
+            header: "# avam command sheet. Safe to edit by hand or keep in version control.\n# [[cmd]]\n# name = \"ls\"\n# desc = \"list files\"\n# run = \"ls -la\"",
         };
         if let Err(err) = file.write(path, &CmdFile { cmd: self.entries.clone() }) {
             self.status = Some(format!("save failed: {err}"));

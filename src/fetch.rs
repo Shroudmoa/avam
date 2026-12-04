@@ -13,7 +13,7 @@
 //! `ConnectionRefused`, so an unroutable connect bailed with the rest of the
 //! list untried. That was fixed upstream in ureq 3.4.2 (ureq#1195), which is
 //! this crate's floor, and the fallback stays here anyway: a distribution can
-//! build mirador against whatever `ureq` it carries. When a request dies
+//! build avam against whatever `ureq` it carries. When a request dies
 //! unroutable, it is retried pinned to one address family at a time, which
 //! keeps the whole mechanism on `ureq`'s stable config surface rather than
 //! reaching into its semver-exempt `unversioned` module.
@@ -243,7 +243,7 @@ mod tests {
     /// Counted for a user agent no caller sends, so other tests cannot move it.
     #[test]
     fn requests_with_the_same_settings_share_an_agent() {
-        const UA: Option<&str> = Some("mirador-test/agent-table");
+        const UA: Option<&str> = Some("avam-test/agent-table");
         let held = || {
             AGENTS
                 .lock()

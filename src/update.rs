@@ -2,7 +2,7 @@
 //!
 //! # Off by default, and that is not laziness
 //!
-//! The README promises that mirador does not phone home. An update check is a
+//! The README promises that avam does not phone home. An update check is a
 //! network request that reveals your IP address and the fact that you run this
 //! program, to a third party, on a schedule you did not choose. That is a small
 //! thing and it is still the thing the promise was about, so it is opt-in:
@@ -14,7 +14,7 @@
 //!   sets those in their environment has said what they want more recently than
 //!   whoever edited the config, and on a shared or managed machine they may not
 //!   be the same person.
-//! - **crates.io, not GitHub.** It is where `cargo install mirador` gets its
+//! - **crates.io, not GitHub.** It is where `cargo install avam` gets its
 //!   answer, it needs no token, and its unauthenticated rate limit is not a
 //!   trap the way GitHub's 60-per-hour-per-IP is behind a shared NAT.
 //! - **Nothing is sent but the request.** No identifier, no configuration, no
@@ -44,7 +44,7 @@ const CACHE_FOR: Duration = Duration::from_hours(24);
 /// a thread alive for long after the dashboard has quit.
 const HTTP_TIMEOUT: Duration = Duration::from_secs(10);
 
-const ENDPOINT: &str = "https://crates.io/api/v1/crates/mirador";
+const ENDPOINT: &str = "https://crates.io/api/v1/crates/avam";
 
 /// What the last check found, persisted between runs.
 #[derive(Debug, Default, Clone, Serialize, Deserialize)]
@@ -94,7 +94,7 @@ pub fn spawn(enabled: bool, path: Option<PathBuf>) -> Found {
     // Failing to spawn is not worth taking the dashboard down for; without a
     // thread there is simply no check.
     let _ = std::thread::Builder::new()
-        .name("mirador-update".into())
+        .name("avam-update".into())
         .spawn(move || {
             let Ok(latest) = fetch(ENDPOINT) else {
                 return;
@@ -172,7 +172,7 @@ fn write_cache(path: &Path, cache: &Cache) -> Result<()> {
     crate::store::write_atomic(
         path,
         &format!(
-            "# Written by mirador's update check, which is off unless\n\
+            "# Written by avam's update check, which is off unless\n\
              # `[general].check_for_updates` turns it on. Safe to delete.\n\n{body}"
         ),
     )
@@ -194,9 +194,9 @@ fn fetch(url: &str) -> Result<String> {
     // crates.io asks for a user agent that says who is calling and how to
     // get in touch. Honouring that is the price of using the API politely.
     let ua = concat!(
-        "mirador/",
+        "avam/",
         env!("CARGO_PKG_VERSION"),
-        " (update check; https://github.com/jchultarsky/mirador)"
+        " (update check; https://github.com/jchultarsky/avam)"
     );
 
     // Read as text then parse, matching how the other two network paths in this
@@ -215,7 +215,7 @@ fn fetch(url: &str) -> Result<String> {
 /// Whether `candidate` is a later release than `installed`.
 ///
 /// Compares `major.minor.patch` numerically. Anything carrying a pre-release or
-/// build suffix is treated as **not** newer: mirador only ever publishes plain
+/// build suffix is treated as **not** newer: avam only ever publishes plain
 /// releases, `max_stable_version` excludes pre-releases anyway, and refusing to
 /// guess is better than telling someone `0.8.0-rc.1` supersedes `0.8.0`.
 ///
@@ -245,7 +245,7 @@ fn triple(version: &str) -> Option<(u64, u64, u64)> {
     Some((major, minor, patch))
 }
 
-/// Where the cache lives, beside the other files mirador owns.
+/// Where the cache lives, beside the other files avam owns.
 pub fn default_path(data_dir: &Path) -> PathBuf {
     data_dir.join("update-check.toml")
 }

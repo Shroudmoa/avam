@@ -954,7 +954,7 @@ mod tests {
         let picker = crate::picker::Picker::new(vec!["clocks".into(), "cpu".into()]);
         for error in [
             None,
-            Some("config not saved: /home/someone/.config/mirador/config.toml: permission denied"),
+            Some("config not saved: /home/someone/.config/avam/config.toml: permission denied"),
         ] {
             let status = error.unwrap_or("written to your config on close");
             let mut cut = false;
@@ -979,7 +979,7 @@ mod tests {
     /// `rule` as drawn across one row `width` cells wide, read a glyph at a
     /// time so a double-width label reads back as the text it is. Each step
     /// is the width ratatui gives the cell it drew, not a measure of
-    /// mirador's, so the reading cannot share a mistake with the code.
+    /// avam's, so the reading cannot share a mistake with the code.
     fn rule_row(width: u16, label: &str) -> String {
         use ratatui::buffer::CellWidth;
         let mut terminal = Terminal::new(TestBackend::new(width, 1)).expect("backend");

@@ -9,7 +9,7 @@
 //! The process boundary supplies the two things external panels need — a
 //! runtime registry and plugin-owned opaque configuration — without exposing
 //! this trait through a library target. That avoids coupling plugins to
-//! ratatui, Mirador's private Rust types or its release cadence, and avoids a
+//! ratatui, Avam's private Rust types or its release cadence, and avoids a
 //! permanent Rust semver promise on every type the trait touches.
 //!
 //! What the seam does buy, in-tree, is real: a panel owns its own state and
@@ -65,7 +65,7 @@ pub struct RenderContext<'a> {
     pub gradients: &'a Gradients,
     /// Whether this panel currently has keyboard focus.
     pub focused: bool,
-    /// What has happened since mirador started.
+    /// What has happened since avam started.
     ///
     /// Handed to every panel rather than only the watch log, because it is
     /// read-only from here and threading it to exactly one panel would mean a

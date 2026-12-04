@@ -383,7 +383,7 @@ impl DiskPanel {
             Arc::clone(&stop),
         );
         std::thread::Builder::new()
-            .name("mirador-disk".into())
+            .name("avam-disk".into())
             .spawn(move || {
                 let mut reader = Reader::new(relist_every);
                 loop {

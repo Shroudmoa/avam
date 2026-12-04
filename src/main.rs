@@ -1,40 +1,26 @@
-//! mirador — a personal information dashboard for your terminal.
+//! avam — a personal information dashboard for your terminal.
 //!
-//! See <https://github.com/jchultarsky/mirador> for documentation.
+//! See <https://github.com/jchultarsky/avam> for documentation.
 
 mod app;
 mod arrange;
-mod calc;
 mod chart;
-mod clipboard;
 mod config;
-mod dateinput;
-/// Working-notes checks; test builds only, so nothing ships with it.
-#[cfg(test)]
-mod docs;
-mod feed;
 mod fetch;
 mod frame;
 mod glyphs;
 mod grid;
-mod ical;
 mod keymap;
 mod keymap_dialog;
 mod layout_edit;
-mod link;
-mod migrate;
-mod note;
 mod panel;
 mod picker;
 mod plugin;
 mod poll;
 mod prompt;
-mod quote;
 mod samples;
-mod selection;
 mod state;
 mod store;
-mod task;
 mod textarea;
 mod textfield;
 mod theme;
@@ -44,7 +30,6 @@ mod update;
 mod upgrade;
 mod watch;
 mod widgets;
-mod zones;
 
 use std::io::{IsTerminal, Write};
 use std::path::{Path, PathBuf};
@@ -61,23 +46,22 @@ use crate::app::App;
 use crate::config::Config;
 
 const HELP: &str = concat!(
-    "mirador ",
+    "avam ",
     env!("CARGO_PKG_VERSION"),
     " — a personal information dashboard for your terminal
 
 USAGE:
-    mirador [OPTIONS]
+    avam [OPTIONS]
 
 OPTIONS:
     -c, --config <PATH>    Use a specific config file
         --print-config     Print the default config to stdout and exit
         --config-path      Print the resolved config path and exit
-        --migrate-config   Update a config written by an older version
         --reset-config     Replace the config with the defaults, keeping a copy
         --reset-keys       Put every key back to its default; your key
                            lines are commented out, not deleted
-        --factory-reset    Start over: config, preferences, tasks, notes and
-                           watchlist all set aside, nothing deleted
+        --factory-reset    Start over: config, preferences and the command
+                           sheet all set aside, nothing deleted
         --update           Update through the installer or Cargo and exit
     -y, --yes              Do not ask for confirmation
     -h, --help             Print this help and exit
@@ -91,13 +75,13 @@ KEYS:
     t                      Choose a theme
     Ctrl+←→↑↓              Resize the focused panel
     ?                      Show all key bindings, and the version
-    q / Ctrl+C             Quit
+    q / Ctrl+C             Quit (unless a shell panel has the keyboard)
 
 All but 1 - 9 and Ctrl+C can be changed in the config's [keys] section.
 Press ? twice to see them all, reload an edit, or reset them.
 
-On first run mirador writes a commented config file you can edit. Run
-`mirador --config-path` to find it.
+On first run avam writes a commented config file you can edit. Run
+`avam --config-path` to find it.
 "
 );
 
@@ -110,7 +94,6 @@ struct Args {
     config: Option<PathBuf>,
     print_config: bool,
     show_config_path: bool,
-    migrate_config: bool,
     reset_config: bool,
     reset_keys: bool,
     factory_reset: bool,
@@ -132,7 +115,6 @@ fn parse_args(raw: impl Iterator<Item = String>) -> Result<Args> {
             "-V" | "--version" => args.version = true,
             "--print-config" => args.print_config = true,
             "--config-path" => args.show_config_path = true,
-            "--migrate-config" => args.migrate_config = true,
             "--reset-config" => args.reset_config = true,
             "--reset-keys" => args.reset_keys = true,
             "--factory-reset" => args.factory_reset = true,
@@ -140,7 +122,7 @@ fn parse_args(raw: impl Iterator<Item = String>) -> Result<Args> {
             "-y" | "--yes" => args.assume_yes = true,
             "-c" | "--config" => {
                 let value = iter.next().ok_or_else(|| {
-                    anyhow::anyhow!("`{arg}` needs a path, e.g. `{arg} ~/mirador.toml`")
+                    anyhow::anyhow!("`{arg}` needs a path, e.g. `{arg} ~/avam.toml`")
                 })?;
                 args.config = Some(PathBuf::from(value));
             }
@@ -148,7 +130,7 @@ fn parse_args(raw: impl Iterator<Item = String>) -> Result<Args> {
                 args.config = Some(PathBuf::from(&other["--config=".len()..]));
             }
             other => {
-                anyhow::bail!("unrecognised argument `{other}`. Run `mirador --help` for usage.")
+                anyhow::bail!("unrecognised argument `{other}`. Run `avam --help` for usage.")
             }
         }
     }
@@ -161,18 +143,13 @@ fn main() -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
             // `{:#}` renders the whole anyhow context chain on one line.
-            eprintln!("mirador: {error:#}");
+            eprintln!("avam: {error:#}");
             ExitCode::FAILURE
         }
     }
 }
 
 /// Ask before resetting `subject`, after `explain` has said what will happen.
-///
-/// The three resets ask the same question under the same rules, so the rules
-/// live here once: the refusal when there is no terminal to ask on, for the
-/// reason [`reset_config`] gives, and what counts as a yes. The refusal comes
-/// before the explanation, since nobody is there to read it.
 fn confirm(subject: impl std::fmt::Display, explain: impl FnOnce()) -> Result<bool> {
     if !std::io::stdin().is_terminal() {
         anyhow::bail!(
@@ -200,15 +177,6 @@ fn is_yes(answer: &str) -> bool {
 }
 
 /// `--reset-config`: replace the config with the defaults, keeping the old one.
-///
-/// The confirmation is the point of this function rather than an afterthought.
-/// The name sounds harmless and the effect is not — `[layout]` is the part
-/// people curate, and someone reaching for this because mirador will not start
-/// may have one salvageable typo and an evening's arrangement.
-///
-/// It refuses rather than assuming when it cannot ask: piped into a script with
-/// no `--yes`, "no answer" must not read as "go ahead". A prompt written to a
-/// terminal nobody is watching is the same silent overwrite with extra steps.
 fn reset_config(path: &Path, assume_yes: bool) -> Result<()> {
     let exists = path.try_exists().unwrap_or(false);
 
@@ -221,11 +189,7 @@ fn reset_config(path: &Path, assume_yes: bool) -> Result<()> {
                 println!("There is no config at {}.", path.display());
                 println!("This writes the defaults there.");
             }
-            // Say the second half out loud. Resetting the config without this
-            // leaves the dashboard looking untouched (#153), so a reader who is
-            // told only about the config is being told half of what will happen.
             println!("Preferences you changed from the keyboard are put aside too.");
-            println!("Your tasks, notes and watchlist are left alone.");
         })?
     {
         println!("Left {} alone.", path.display());
@@ -241,7 +205,7 @@ fn reset_config(path: &Path, assume_yes: bool) -> Result<()> {
     // The config is only half of what decides the dashboard. `state.toml`
     // records what was changed from the keyboard and *outranks* the config, so
     // leaving it would apply the old preferences straight back over the file
-    // just restored — the reason #153 looked like the command doing nothing.
+    // just restored.
     match Config::state_path() {
         Ok(state) => match state::clear(&state)? {
             Some(moved) => println!(
@@ -255,19 +219,10 @@ fn reset_config(path: &Path, assume_yes: bool) -> Result<()> {
         Err(e) => println!("Could not find the preferences file to clear it: {e}"),
     }
 
-    println!("Left your tasks, notes and watchlist alone.");
     Ok(())
 }
 
-/// `--reset-keys`: comment out `[keys]`, putting every key back to its
-/// default.
-///
-/// The key map dialog does the same from inside the dashboard, and this is
-/// for when that cannot be reached: a keymap mirador refuses is a dashboard
-/// that does not start, and the error that says so names this flag. Asks
-/// first, under the same rules as `--reset-config`, though far less is at
-/// stake — the lines are commented out rather than removed, and nothing
-/// outside `[keys]` is touched.
+/// `--reset-keys`: comment out `[keys]`, putting every key back to its default.
 fn reset_keys(path: &Path, assume_yes: bool) -> Result<()> {
     if !path.try_exists().unwrap_or(false) {
         println!(
@@ -305,36 +260,22 @@ fn reset_keys(path: &Path, assume_yes: bool) -> Result<()> {
 }
 
 /// Append the way out to an error about a key table.
-///
-/// A keymap mirador refuses is a dashboard that will not start, so the key
-/// map dialog that could fix it is out of reach. Every such error names the
-/// table — `[keys]` or a panel's `[cpu.keys]` — or, for a key name that
-/// cannot be read, says it was in a key table; each gets `--reset-keys`
-/// appended.
 fn point_at_reset_keys(error: anyhow::Error) -> anyhow::Error {
     let text = format!("{error:#}");
     if text.contains("[keys]") || text.contains(".keys]") || text.contains("in a key table") {
-        anyhow::anyhow!(
-            "{text}\n\nTo put every key back to its default, run `mirador --reset-keys`."
-        )
+        anyhow::anyhow!("{text}\n\nTo put every key back to its default, run `avam --reset-keys`.")
     } else {
         error
     }
 }
 
-/// Put mirador back where a fresh install would leave it.
-///
-/// The reset `--reset-config` deliberately is not. That one is about
-/// configuration; this one is about everything mirador has written, because
-/// the owner's expectation of a reset was "as if I just installed the app" and
-/// `--reset-config` cannot honestly promise that — the watchlist, tasks and
-/// notes all outlive it (#153).
+/// Put avam back where a fresh install would leave it.
 ///
 /// **Nothing is deleted.** Every file is renamed to a numbered `.bak` beside
-/// itself, so the dashboard starts over and the reader can still get their task
-/// list back. That is what makes a single `y` an acceptable confirmation for a
-/// command with this name: the prompt names every file, and the worst outcome
-/// is an afternoon of renaming rather than lost work.
+/// itself, so the dashboard starts over and the reader can still get their
+/// command sheet back. That is what makes a single `y` an acceptable
+/// confirmation for a command with this name: the prompt names every file, and
+/// the worst outcome is an afternoon of renaming rather than lost work.
 fn factory_reset(config_path: &Path, assume_yes: bool) -> Result<()> {
     let data_files = Config::owned_data_files().unwrap_or_default();
     let present: Vec<&PathBuf> = data_files
@@ -345,7 +286,7 @@ fn factory_reset(config_path: &Path, assume_yes: bool) -> Result<()> {
 
     if !assume_yes
         && !confirm("everything", || {
-            println!("This starts mirador over from scratch.");
+            println!("This starts avam over from scratch.");
             println!();
             if config_exists {
                 println!("  Replaced with the defaults:");
@@ -361,8 +302,7 @@ fn factory_reset(config_path: &Path, assume_yes: bool) -> Result<()> {
                 }
             }
             println!();
-            println!("Nothing is deleted. Your tasks and notes stay on disk under their");
-            println!("backup names, and mirador starts again with fresh ones.");
+            println!("Nothing is deleted. avam starts again with fresh files.");
         })?
     {
         println!("Left everything alone.");
@@ -386,34 +326,21 @@ fn factory_reset(config_path: &Path, assume_yes: bool) -> Result<()> {
         println!("There was nothing else to set aside.");
     }
 
-    println!("Next launch starts fresh: example tasks and notes, and the");
-    println!("watchlist seeded from `[stocks].symbols` in the new config.");
+    println!("Next launch starts fresh.");
     Ok(())
 }
 
 /// Ask the terminal for the reporting modes the dashboard needs, and arrange
 /// for every one of them to be released again.
-///
-/// Split out of [`run`] because that function was one line over the length
-/// clippy allows — and it was two independent pull requests that pushed it
-/// there, neither of which was long on its own. The grouping is not arbitrary:
-/// everything here is a mode that outlives the process if it is not turned
-/// off, which is why each one is paired with a panic hook rather than only an
-/// exit path.
 fn enable_terminal_modes(mouse: bool) -> Result<()> {
-    // Asks the terminal to say when its window gains or loses focus, which is
-    // the only signal there is for "the reader is actually here" — everything
-    // else measures interaction, and a dashboard you glance at is precisely one
-    // you do not touch. Bracketed paste comes along beside it so a multiline
-    // paste arrives as one block rather than as a burst of keystrokes.
-    //
-    // Failure is ignored on purpose: plenty of terminals implement neither, and
-    // the watch log falls back to the last keypress.
+    // Focus reporting is the only signal there is for "the reader is actually
+    // here"; bracketed paste comes along beside it so a multiline paste arrives
+    // as one block rather than as a burst of keystrokes.
     let _ = execute!(std::io::stdout(), EnableFocusChange, EnableBracketedPaste);
 
-    // Focus reporting and bracketed paste are released on the way out, and on
-    // a panic, for the same reason mouse capture is: either mode left enabled
-    // writes control sequences into the user's shell after mirador is gone.
+    // Both modes are released on the way out, and on a panic, for the same
+    // reason mouse capture is: either left enabled writes control sequences
+    // into the user's shell after avam is gone.
     {
         let previous = std::panic::take_hook();
         std::panic::set_hook(Box::new(move |info| {
@@ -445,7 +372,7 @@ fn run() -> Result<()> {
         return Ok(());
     }
     if args.version {
-        println!("mirador {}", env!("CARGO_PKG_VERSION"));
+        println!("avam {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     } else if args.update {
         return upgrade::run();
@@ -475,22 +402,6 @@ fn run() -> Result<()> {
 
     if args.factory_reset {
         return factory_reset(&path, args.assume_yes);
-    }
-
-    if args.migrate_config {
-        let report = migrate::migrate_file(&path)?;
-        if report.is_empty() {
-            println!("{} is already current; nothing to do.", path.display());
-        } else {
-            println!("Updated {}:", path.display());
-            for change in &report.changes {
-                println!("  - {change}");
-            }
-            if let Some(backup) = &report.backup {
-                println!("\nYour original is at {}.", backup.display());
-            }
-        }
-        return Ok(());
     }
 
     let (mut config, config_path) = Config::load(path).map_err(point_at_reset_keys)?;
@@ -585,7 +496,6 @@ mod tests {
         assert!(parse(&["--version"]).unwrap().version);
         assert!(parse(&["--print-config"]).unwrap().print_config);
         assert!(parse(&["--config-path"]).unwrap().show_config_path);
-        assert!(parse(&["--migrate-config"]).unwrap().migrate_config);
         assert!(parse(&["--reset-config"]).unwrap().reset_config);
         assert!(parse(&["--factory-reset"]).unwrap().factory_reset);
         assert!(parse(&["--reset-keys"]).unwrap().reset_keys);
@@ -593,16 +503,16 @@ mod tests {
         assert!(!parse(&["--reset-config"]).unwrap().reset_keys);
         assert!(parse(&["--update"]).unwrap().update);
         // The two are separate commands, not degrees of one: a config reset
-        // must never quietly take the tasks with it.
+        // must never quietly take the data files with it.
         assert!(!parse(&["--reset-config"]).unwrap().factory_reset);
         assert!(!parse(&["--factory-reset"]).unwrap().reset_config);
         assert!(parse(&["-y"]).unwrap().assume_yes);
         assert!(parse(&["--yes"]).unwrap().assume_yes);
     }
 
-    /// Every way a key table can stop mirador starting ends by naming the
-    /// flag that undoes it — a panel's table and an unreadable key name
-    /// included, neither of which says `[keys]`.
+    /// Every way a key table can stop avam starting ends by naming the flag
+    /// that undoes it — a panel's table and an unreadable key name included,
+    /// neither of which says `[keys]`.
     #[test]
     fn a_key_error_from_any_table_points_at_reset_keys() {
         for text in [
@@ -662,10 +572,7 @@ mod tests {
     }
 
     /// Every flag `parse_args` matches is in `HELP`, as itself rather than
-    /// inside a longer flag, and parses — with a path where it takes one. The
-    /// flags are read out of the parser's own source: a hand-kept list here
-    /// missed the one flag added after it was written, `--reset-keys`, so its
-    /// lines could have left `HELP` without this going red.
+    /// inside a longer flag, and parses — with a path where it takes one.
     #[test]
     fn help_text_documents_every_flag_the_parser_accepts() {
         let source = include_str!("main.rs");

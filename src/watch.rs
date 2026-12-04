@@ -22,15 +22,15 @@
 //!
 //! So the log has no count, no unread state, and no effect on any other panel's
 //! appearance. It is a record you consult, not an inbox that consults you. If
-//! you never place the panel, nothing about mirador changes. Breaking any of
+//! you never place the panel, nothing about avam changes. Breaking any of
 //! those three is how this feature turns into the one that was rejected.
 //!
 //! ## Why it does not persist
 //!
 //! A log written to disk would come back after a restart with a hole in it —
-//! the hours mirador was not running, during which it observed nothing and
+//! the hours avam was not running, during which it observed nothing and
 //! cannot say so. Weather shows the age of its reading rather than pretending
-//! it is current, and this follows the same rule: the log starts when mirador
+//! it is current, and this follows the same rule: the log starts when avam
 //! does and says so, rather than implying a completeness it does not have.
 
 use std::collections::VecDeque;
@@ -68,7 +68,7 @@ impl Event {
 #[derive(Debug)]
 pub struct WatchLog {
     entries: VecDeque<Event>,
-    /// When mirador started watching, shown as the last line so the log never
+    /// When avam started watching, shown as the last line so the log never
     /// implies it knows about anything earlier.
     since: ZonedDateTime,
     /// The last moment the reader was known to be present.

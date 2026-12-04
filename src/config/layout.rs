@@ -1,7 +1,7 @@
 //! The dashboard grid: which panels are placed, and in what proportions.
 //!
 //! Weights rather than cells, so a layout keeps its proportions at any terminal
-//! size. This is also the only part of the config mirador writes back — the
+//! size. This is also the only part of the config avam writes back — the
 //! panel picker edits it, and [`crate::layout_edit`] applies the change to the
 //! file textually so the user's comments survive.
 
@@ -37,35 +37,13 @@ impl Default for Layout {
 
         Self {
             rows: vec![
-                row(26, &[("clocks", 26), ("calendar", 34), ("weather", 40)]),
-                row(32, &[("todo", 34), ("agenda", 30), ("notes", 36)]),
-                // The reading row. Both of these want width for prose rather
-                // than columns of numbers, which is why they get a row instead
-                // of being squeezed in beside the lists — and why the default
-                // is four rows now rather than three.
-                // The calculator sits here rather than on the instrument row
-                // below, and the reason is arithmetic rather than taste: a
-                // fifth panel in that row takes `stocks` from 36 cells to 30 at
-                // 120 columns, and it needs 35 to keep the change column that
-                // 1.1.2 went to some trouble to save. Prose gives way more
-                // gracefully than a table does — these two wrap, where a
-                // dropped column is a fact the reader no longer has.
-                row(24, &[("news", 42), ("watchlog", 34), ("calculator", 32)]),
-                row(
-                    18,
-                    &[
-                        ("pomodoro", 17),
-                        ("stocks", 30),
-                        ("cpu", 17),
-                        ("memory", 16),
-                        ("network", 20),
-                    ],
-                ),
-                // The shell row. The command sheet beside the live shell: the
-                // sheet is the list, the shell is where a picked command's `run`
-                // lands, so a TOML entry and a hand-typed command are the same
-                // thing.
-                row(10, &[("commands", 30), ("terminal", 70)]),
+                // The live shell gets the room. It is the reason to open avam.
+                row(58, &[("terminal", 70), ("cpu", 30)]),
+                // The readings row: one shared band for the machine's numbers.
+                row(26, &[("memory", 34), ("network", 33), ("disk", 33)]),
+                // The lower shelf. Battery and temperature are quiet, and the
+                // command sheet is where a picked command's `run` lands.
+                row(16, &[("battery", 22), ("temperature", 30), ("commands", 48)]),
             ],
         }
     }
@@ -183,8 +161,8 @@ impl Default for LayoutRow {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct LayoutPanel {
-    /// Widget id: any name in `WIDGET_NAMES` (`clocks` through `calculator`),
-    /// or the id of a declared `[[plugins]]` entry.
+    /// Widget id: any name in `WIDGET_NAMES`, or the id of a declared
+    /// `[[plugins]]` entry.
     pub widget: String,
     /// Relative width weight.
     pub width: u16,
